@@ -6,9 +6,9 @@
 */
 module tb ();
 
-  // Dump the signals to a FST file. You can view it with gtkwave or surfer.
+  // Dump the signals to a VCD file. You can view it with gtkwave.
   initial begin
-    $dumpfile("tb.fst");
+    $dumpfile("tb.vcd");
     $dumpvars(0, tb);
     #1;
   end
@@ -22,18 +22,30 @@ module tb ();
   wire [7:0] uo_out;
   wire [7:0] uio_out;
   wire [7:0] uio_oe;
-`ifdef GL_TEST
-  wire VPWR = 1'b1;
-  wire VGND = 1'b0;
-`endif
+
+  // Create and assign the cpu signals:
+
+  wire resetb, mem_in_i, halt_i, debug_csb_i, debug_sclk_i, debug_in_i, mem_out_o, mem_sclk_o, mem_csb_o, debug_out_o;
+
+  assign rst_n = resetb;
+  assign uio_in[2] = mem_in_i;
+  assign ui_in[0] = halt_i;
+  assign uio_in[4] = debug_csb_i;
+  assign uio_in[7] = debug_sclk_i;
+  assign uio_in[5] = debug_in_i;
+  assign ui_in[7 : 1] = 7'b0;
+  assign mem_out_o = uio_out[1];
+  assign mem_sclk_o = uio_out[3];
+  assign mem_csb_o = uio_out[0];
+  assign debug_out_o = uio_out[6];
 
   // Replace tt_um_example with your module name:
-  tt_um_example user_project (
+  tt_um_hack_cpu hack_cpu (
 
       // Include power ports for the Gate Level test:
 `ifdef GL_TEST
-      .VPWR(VPWR),
-      .VGND(VGND),
+      .VPWR(1'b1),
+      .VGND(1'b0),
 `endif
 
       .ui_in  (ui_in),    // Dedicated inputs
