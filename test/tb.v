@@ -39,6 +39,11 @@ module tb ();
   assign mem_csb_o = uio_out[0];
   assign debug_out_o = uio_out[6];
 
+`ifdef GL_TEST
+  wire VPWR = 1'b1;
+  wire VGND = 1'b0;
+`endif
+
   // Replace tt_um_example with your module name:
   tt_um_hack_cpu hack_cpu (
 
