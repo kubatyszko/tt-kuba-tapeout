@@ -31,14 +31,14 @@ async def spi_ram(dut):
         ram_instruction = 0
         for i in range(8):
             await RisingEdge(dut.mem_sclk_o)
-            ram_instruction |= np.left_shift(dut.mem_out_o.int(...value), 7 - i)
+            ram_instruction |= np.left_shift(int(dut.mem_out_o.value), 7 - i)
         print(f"At {get_sim_time('ns')}: instruction finished fetching: instruction {ram_instruction}")
 
         # address fetch
         ram_address = 0
         for i in range(16):
             await RisingEdge(dut.mem_sclk_o)
-            ram_address |= np.left_shift(dut.mem_out_o.int(...value), 15 - i)
+            ram_address |= np.left_shift(int(dut.mem_out_o.value), 15 - i)
         print(f"At {get_sim_time('ns')}: address finished fetching: address {ram_address}")
         
         stop_ram = False
@@ -49,11 +49,11 @@ async def spi_ram(dut):
                 ram_buffer = 0
                 for i in range(8):
                     await RisingEdge(dut.clk)
-                    if dut.mem_csb_o.int(...value):
+                    if int(dut.mem_csb_o.value):
                         stop_ram = True
                         break
                     else:
-                        ram_buffer |= np.left_shift(dut.mem_out_o.int(...value), 7 - i)
+                        ram_buffer |= np.left_shift(int(dut.mem_out_o.value), 7 - i)
                 if not stop_ram:
                     ram[ram_address] = ram_buffer
                     print(f"At {get_sim_time('ns')}: Wrote byte {ram[ram_address]} at address {ram_address}")
@@ -62,7 +62,7 @@ async def spi_ram(dut):
             while not stop_ram:
                 for i in range(8):
                     await FallingEdge(dut.clk)
-                    if dut.mem_csb_o.int(...value):
+                    if int(dut.mem_csb_o.value):
                         stop_ram = True
                         break
                     else:
@@ -229,7 +229,7 @@ async def cpu_top_tb(dut):
         await RisingEdge(dut.debug_sclk_i)
         for i in range(16):
             await RisingEdge(dut.debug_sclk_i)
-            data[k] |= np.left_shift(dut.debug_out_o.int(...value), 15 - i)
+            data[k] |= np.left_shift(int(dut.debug_out_o.value), 15 - i)
 
         if k != 3 :
             assert data[k] == target[k], f"{data[k]}, {target[k]}"
